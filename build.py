@@ -333,6 +333,13 @@ def build(offline=False):
             slugs.append(slug)
     except Exception as ex:
         print(f"::warning::holiday skipped: {ex!r}")
+    # AXORUN (iPhone game) support and privacy pages: copied byte for byte, not through layout(),
+    # so no ads, no fonts, no nav, and not in the sitemap. Source of truth: the game repo's release/web/.
+    src = HERE / "axorun"
+    if src.is_dir():
+        (OUT / "axorun").mkdir(parents=True, exist_ok=True)
+        for f in sorted(src.glob("*.html")):
+            (OUT / "axorun" / f.name).write_bytes(f.read_bytes())
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     if os.environ.get("CUSTOM_DOMAIN"):
         (OUT / "CNAME").write_text(os.environ["CUSTOM_DOMAIN"].strip() + "\n", encoding="utf-8")
